@@ -1,0 +1,417 @@
+      /* =====================================================================
+         PALET FOREST CREAM & SUDUT MEMBULAT (ROUNDED CORNERS)
+         ===================================================================== */
+      :root {
+        --bg-primary: #0f2a24;
+        --surface-primary: #173b32;
+        --surface-elevated: #1e4a3f;
+        --text-primary: #f2eee3;
+        --accent-primary: #d8c28a;
+        --text-muted: #8fa39b;
+        --border-soft: rgba(216, 194, 138, 0.28);
+        color-scheme: dark;
+      }
+
+      html:not(.dark) {
+        --bg-primary: #f5f2ea;
+        --surface-primary: #ffffff;
+        --surface-elevated: #f9f7f2;
+        --text-primary: #0f2a24;
+        --accent-primary: #8a6d2b;
+        --text-muted: #586e66;
+        --border-soft: rgba(15, 42, 36, 0.18);
+        color-scheme: light;
+      }
+
+      body {
+        font-family: "Plus Jakarta Sans", "Poppins", system-ui, sans-serif;
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        overflow-x: hidden;
+        transition: background-color 0.25s ease, color 0.25s ease;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      .font-heading,
+      #topbar-title,
+      .nav-link,
+      button {
+        font-family: "Poppins", "Plus Jakarta Sans", sans-serif;
+      }
+
+      .text-muted-forest {
+        color: var(--text-muted);
+      }
+
+      .text-accent-forest {
+        color: var(--accent-primary);
+      }
+
+      /* Ruang Lampu Gantung pada Halaman Login — Forest Cream */
+      .lamp-room {
+        position: relative;
+        background: radial-gradient(
+          circle at 30% 22%,
+          #1f4d41 0%,
+          #13342c 58%,
+          #091c18 100%
+        );
+        overflow: hidden;
+      }
+
+      .lamp-cone {
+        position: absolute;
+        top: 146px;
+        left: 50%;
+        width: 390px;
+        height: 360px;
+        transform: translateX(-50%);
+        clip-path: polygon(41% 0%, 59% 0%, 96% 100%, 4% 100%);
+        background: linear-gradient(
+          180deg,
+          rgba(216, 194, 138, 0.42) 0%,
+          rgba(216, 194, 138, 0.14) 55%,
+          rgba(216, 194, 138, 0) 100%
+        );
+        filter: blur(2px);
+        pointer-events: none;
+        transition: opacity 0.45s ease, transform 0.35s ease;
+      }
+
+      .lamp-room.lamp-off .lamp-cone {
+        opacity: 0;
+        transform: translateX(-50%) scaleY(0.85);
+      }
+
+      .lamp-glow-floor {
+        position: absolute;
+        bottom: 34px;
+        left: 50%;
+        width: 280px;
+        height: 44px;
+        transform: translateX(-50%);
+        border-radius: 9999px;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(216, 194, 138, 0.34) 0%,
+          rgba(216, 194, 138, 0) 72%
+        );
+        pointer-events: none;
+        transition: opacity 0.45s ease;
+      }
+
+      .lamp-room.lamp-off .lamp-glow-floor {
+        opacity: 0;
+      }
+
+      .lamp-assembly {
+        transform-origin: top center;
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .lamp-assembly.pulled {
+        transform: translateY(10px) rotate(-1.5deg);
+      }
+
+      .lamp-room.lamp-off .lamp-bulb-glow {
+        opacity: 0.12;
+        box-shadow: none;
+      }
+
+      .lamp-bulb-glow {
+        background: #f2eee3;
+        border-radius: 9999px;
+        box-shadow:
+          0 0 28px 10px rgba(216, 194, 138, 0.72),
+          0 0 65px 24px rgba(216, 194, 138, 0.35);
+        transition: opacity 0.35s ease, box-shadow 0.35s ease;
+      }
+
+      @keyframes floatFirefly {
+        0%,
+        100% {
+          transform: translate3d(0, 0, 0) scale(1);
+          opacity: 0.25;
+        }
+        50% {
+          transform: translate3d(10px, -16px, 0) scale(1.25);
+          opacity: 0.9;
+        }
+      }
+
+      .firefly {
+        position: absolute;
+        width: 5px;
+        height: 5px;
+        border-radius: 9999px;
+        background: #d8c28a;
+        box-shadow: 0 0 10px rgba(216, 194, 138, 0.9);
+        animation: floatFirefly var(--dur, 5s) ease-in-out var(--delay, 0s) infinite;
+        pointer-events: none;
+        transition: opacity 0.4s ease;
+      }
+
+      .lamp-room.lamp-off .firefly {
+        opacity: 0.08 !important;
+      }
+
+      .login-panel-card {
+        background: linear-gradient(180deg, #173b32 0%, #112e27 100%);
+        border-left: 1px solid rgba(216, 194, 138, 0.24);
+      }
+
+      .login-input {
+        background-color: #0f2a24;
+        border: 1px solid rgba(216, 194, 138, 0.32);
+        color: #f2eee3;
+        border-radius: 0.875rem;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .login-input::placeholder {
+        color: #8fa39b;
+      }
+
+      .login-input:focus {
+        outline: none;
+        border-color: #d8c28a;
+        box-shadow: 0 0 0 3px rgba(216, 194, 138, 0.22);
+      }
+
+      .accent-cream-btn {
+        background: linear-gradient(180deg, #e5d2a1 0%, #d8c28a 100%);
+        color: #0f2a24;
+        border: 1px solid #ebdcb3;
+        border-radius: 0.875rem;
+        box-shadow: 0 10px 24px -8px rgba(216, 194, 138, 0.45);
+        transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .accent-cream-btn:hover {
+        filter: brightness(1.04);
+        box-shadow: 0 12px 28px -6px rgba(216, 194, 138, 0.62);
+      }
+
+      .accent-cream-btn:active {
+        transform: scale(0.99);
+      }
+
+      /* Kartu & Komponen Aplikasi Utama Zijfuady */
+      .app-card {
+        background-color: var(--surface-primary);
+        border: 1px solid var(--border-soft);
+        color: var(--text-primary);
+        border-radius: 1.5rem;
+      }
+
+      .app-subcard {
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-soft);
+        color: var(--text-primary);
+        border-radius: 1rem;
+      }
+
+      html:not(.dark) .app-subcard {
+        background-color: #f7f4ec;
+      }
+
+      .app-card input[type="text"],
+      .app-card input[type="email"],
+      .app-card input[type="password"],
+      .app-card input[type="number"],
+      .app-card input[type="date"],
+      .app-card select {
+        background-color: #0f2a24;
+        border: 1px solid rgba(216, 194, 138, 0.35);
+        color: #f2eee3;
+        border-radius: 0.75rem;
+      }
+
+      html:not(.dark) .app-card input[type="text"],
+      html:not(.dark) .app-card input[type="email"],
+      html:not(.dark) .app-card input[type="password"],
+      html:not(.dark) .app-card input[type="number"],
+      html:not(.dark) .app-card input[type="date"],
+      html:not(.dark) .app-card select {
+        background-color: #ffffff;
+        border: 1px solid rgba(15, 42, 36, 0.25);
+        color: #0f2a24;
+      }
+
+      .ref-card-shadow {
+        box-shadow: 0 16px 38px -14px rgba(5, 16, 14, 0.7);
+      }
+
+      html:not(.dark) .ref-card-shadow {
+        box-shadow: 0 12px 28px -12px rgba(15, 42, 36, 0.14);
+      }
+
+      /* Drawer samping */
+      #side-drawer {
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      #side-drawer.closed {
+        transform: translateX(-100%);
+      }
+
+      #side-drawer.open {
+        transform: translateX(0);
+      }
+
+      /* Pemandangan langit dinamis (Latar langit alami sesuai masuk waktu shalat — tidak diubah ke warna latar utama) */
+      .sky-scene {
+        position: relative;
+        overflow: hidden;
+        transition: background 0.65s ease;
+      }
+
+      .sky-tahajud {
+        background: linear-gradient(180deg, #040b1c 0%, #0d1f45 55%, #19345e 100%) !important;
+      }
+
+      .sky-imsak {
+        background: linear-gradient(180deg, #09132b 0%, #1d2d57 58%, #3c486e 100%) !important;
+      }
+
+      .sky-subuh {
+        background: linear-gradient(180deg, #162447 0%, #2b4c7e 52%, #e07a5f 100%) !important;
+      }
+
+      .sky-terbit {
+        background: linear-gradient(180deg, #2b5876 0%, #f2994a 58%, #f2c94c 100%) !important;
+      }
+
+      .sky-dhuha {
+        background: linear-gradient(180deg, #1e88e5 0%, #64b5f6 62%, #bbdefb 100%) !important;
+      }
+
+      .sky-dzuhur {
+        background: linear-gradient(180deg, #0d6efd 0%, #38bdf8 65%, #bae6fd 100%) !important;
+      }
+
+      .sky-ashar {
+        background: linear-gradient(180deg, #2563eb 0%, #7dd3fc 62%, #fde68a 100%) !important;
+      }
+
+      .sky-maghrib {
+        background: linear-gradient(180deg, #2d1b4e 0%, #9b2c2c 52%, #ed8936 100%) !important;
+      }
+
+      .sky-isya {
+        background: linear-gradient(180deg, #040914 0%, #0b1736 60%, #172554 100%) !important;
+      }
+
+      .sun-orb {
+        position: absolute;
+        width: 56px;
+        height: 56px;
+        border-radius: 9999px;
+        transform: translate(-50%, -50%);
+        transition:
+          left 0.65s ease,
+          top 0.65s ease,
+          opacity 0.45s ease,
+          background 0.65s ease,
+          box-shadow 0.65s ease;
+        pointer-events: none;
+      }
+
+      .horizon-line {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 36px;
+        background: linear-gradient(
+          180deg,
+          rgba(4, 15, 25, 0) 0%,
+          rgba(4, 15, 25, 0.55) 100%
+        );
+        pointer-events: none;
+      }
+
+      .nav-link-active {
+        background-color: #d8c28a !important;
+        color: #0f2a24 !important;
+        font-weight: 700 !important;
+      }
+
+      .pill-active {
+        background-color: #d8c28a !important;
+        color: #0f2a24 !important;
+        border-color: #d8c28a !important;
+      }
+
+      /* Kartu Kotak Membulat Jadwal Waktu Shalat */
+      .prayer-box-card {
+        background: linear-gradient(165deg, #173b32 0%, #112d26 100%);
+        border: 1px solid rgba(216, 194, 138, 0.25);
+        border-radius: 1rem;
+        box-shadow: 0 8px 20px -10px rgba(4, 14, 12, 0.65);
+        transition:
+          transform 0.18s ease,
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .prayer-box-card:hover {
+        transform: translateY(-2px);
+        border-color: #d8c28a;
+      }
+
+      .prayer-box-next {
+        border: 1.5px solid #d8c28a !important;
+        background: linear-gradient(165deg, #215246 0%, #173b32 100%) !important;
+        box-shadow: 0 0 0 1px rgba(216, 194, 138, 0.35);
+      }
+
+      html:not(.dark) .prayer-box-card {
+        background: linear-gradient(165deg, #ffffff 0%, #f5f2ea 100%);
+        border: 1px solid rgba(15, 42, 36, 0.18);
+        color: #0f2a24;
+      }
+
+      html:not(.dark) .prayer-box-next {
+        border: 1.5px solid #8a6d2b !important;
+        background: linear-gradient(165deg, #fbf7ed 0%, #f3ebd6 100%) !important;
+      }
+
+      .prayer-icon-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 0.75rem;
+        background: rgba(216, 194, 138, 0.14);
+        border: 1px solid rgba(216, 194, 138, 0.35);
+        color: #d8c28a;
+        flex-shrink: 0;
+      }
+
+      html:not(.dark) .prayer-icon-badge {
+        background: rgba(138, 109, 43, 0.12);
+        border: 1px solid rgba(138, 109, 43, 0.3);
+        color: #8a6d2b;
+      }
+
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+        body {
+          background: #ffffff !important;
+          color: #000000 !important;
+        }
+        .app-card,
+        .app-subcard {
+          background: #ffffff !important;
+          color: #000000 !important;
+          border: 1px solid #94a3b8 !important;
+          box-shadow: none !important;
+        }
+      }

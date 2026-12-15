@@ -1,0 +1,1768 @@
+<!doctype html>
+<html lang="id" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zijfuady — Astronomi &amp; Ilmu Falak (Forest Cream)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tailwind-config.js"></script>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="antialiased selection:bg-[#D8C28A]/30 selection:text-[#F2EEE3]">
+    <!-- ===================================================================== -->
+    <!-- TOAST NOTIFIKASI MEMBULAT (TANPA ALERT / CONFIRM)                     -->
+    <!-- ===================================================================== -->
+    <div
+      id="toast-box"
+      role="status"
+      aria-live="polite"
+      class="no-print fixed bottom-5 right-5 z-[70] max-w-sm hidden rounded-2xl border border-[#D8C28A]/50 bg-[#173B32] px-4 py-3 text-sm text-[#F2EEE3] shadow-2xl"
+    >
+      <div class="flex items-start gap-2.5">
+        <span class="font-heading font-bold text-[#D8C28A] shrink-0"
+          >[Zijfuady]</span
+        >
+        <span id="toast-text" class="leading-snug"></span>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL VERIFIKASI MANUSIA CLOUDFLARE TURNSTILE                         -->
+    <!-- ===================================================================== -->
+    <div
+      id="cf-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cf-modal-title"
+      class="no-print fixed inset-0 z-[60] hidden items-center justify-center bg-[#071411]/85 p-4"
+    >
+      <div
+        class="w-full max-w-md rounded-3xl border border-[#D8C28A]/40 bg-[#173B32] p-6 text-[#F2EEE3] shadow-2xl"
+      >
+        <div
+          class="flex items-center justify-between border-b border-[#D8C28A]/20 pb-3"
+        >
+          <div>
+            <div
+              class="text-xs uppercase tracking-widest text-[#D8C28A] font-heading font-bold"
+            >
+              Keamanan Cloudflare Turnstile
+            </div>
+            <h3 id="cf-modal-title" class="text-xl font-bold mt-0.5">
+              Verifikasi Keaslian Pengguna
+            </h3>
+          </div>
+          <button
+            type="button"
+            id="cf-close-btn"
+            class="rounded-xl border border-[#D8C28A]/30 px-3 py-1.5 text-xs font-bold hover:bg-[#D8C28A]/15 cursor-pointer"
+          >
+            Tutup
+          </button>
+        </div>
+
+        <p class="text-sm text-[#8FA39B] mt-3 leading-relaxed">
+          Selesaikan verifikasi manusia Cloudflare sebelum membuka sesi Zijfuady
+          atau mengunduh data perhitungan falak.
+        </p>
+
+        <div
+          class="mt-4 rounded-2xl border border-[#D8C28A]/25 bg-[#0F2A24] p-4 space-y-3"
+        >
+          <div class="flex items-center justify-between gap-3">
+            <label
+              for="cf-human-check"
+              class="flex items-center gap-3 cursor-pointer select-none"
+            >
+              <input
+                type="checkbox"
+                id="cf-human-check"
+                class="h-5 w-5 rounded accent-[#D8C28A] cursor-pointer"
+              />
+              <span class="text-sm font-semibold text-[#F2EEE3]"
+                >Saya manusia &amp; menyetujui proteksi Cloudflare</span
+              >
+            </label>
+            <span
+              class="text-xs rounded-lg px-2.5 py-1 bg-[#D8C28A]/15 text-[#D8C28A] border border-[#D8C28A]/35 font-bold shrink-0"
+              >CF Shield</span
+            >
+          </div>
+
+          <div
+            class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#F2EEE3] border-t border-[#D8C28A]/15 pt-3"
+          >
+            <div class="flex items-center gap-2">
+              <span
+                >Tantangan:
+                <strong
+                  id="cf-math-prompt"
+                  class="text-[#D8C28A] text-sm font-mono tabular-nums"
+                  >7 + 5 = ?</strong
+                ></span
+              >
+              <button
+                type="button"
+                id="cf-refresh-math-btn"
+                class="rounded-lg border border-[#D8C28A]/25 bg-[#173B32] hover:bg-[#D8C28A]/20 px-2 py-1 text-[11px] font-bold text-[#F2EEE3] cursor-pointer"
+              >
+                Ganti Soal
+              </button>
+            </div>
+            <input
+              type="number"
+              id="cf-math-answer"
+              placeholder="Jawaban"
+              class="w-24 rounded-lg border border-[#D8C28A]/30 bg-[#173B32] px-2.5 py-1.5 text-right text-sm text-[#F2EEE3] font-mono tabular-nums"
+            />
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <div id="cf-status-badge" class="text-xs text-[#8FA39B]">
+              Status Token: Menunggu konfirmasi verifikasi manusia...
+            </div>
+            <button
+              type="button"
+              id="cf-auto-fill-btn"
+              class="rounded-lg border border-[#D8C28A]/40 bg-[#D8C28A]/15 hover:bg-[#D8C28A]/25 px-2.5 py-1 text-[11px] font-bold text-[#D8C28A] cursor-pointer shrink-0"
+            >
+              Isi Otomatis Cek
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="cf-error-msg"
+          class="mt-2.5 rounded-xl border border-rose-400/40 bg-rose-950/70 px-3 py-2 text-xs text-rose-200 hidden"
+        ></div>
+
+        <div class="mt-5 flex justify-end gap-2">
+          <button
+            type="button"
+            id="cf-cancel-btn"
+            class="rounded-xl border border-[#D8C28A]/30 px-4 py-2 text-xs font-bold hover:bg-[#D8C28A]/15 cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            id="cf-verify-btn"
+            class="accent-cream-btn px-5 py-2 text-xs font-extrabold cursor-pointer"
+          >
+            Verifikasi &amp; Lanjutkan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- HALAMAN AWAL: LOGIN LAMPU GANTUNG ZIJFUADY (FOREST CREAM)             -->
+    <!-- ===================================================================== -->
+    <section
+      id="auth-view"
+      class="min-h-screen flex items-center justify-center p-3 sm:p-6 bg-[#0F2A24]"
+    >
+      <div
+        class="w-full max-w-5xl rounded-[28px] overflow-hidden border border-[#D8C28A]/30 bg-[#173B32] shadow-2xl grid grid-cols-1 lg:grid-cols-12"
+      >
+        <!-- Panel Kiri: Ruang Lampu Gantung Interaktif -->
+        <div
+          id="lamp-room"
+          class="lamp-room lg:col-span-6 min-h-[340px] sm:min-h-[460px] flex flex-col justify-between p-5 sm:p-7 select-none"
+        >
+          <div class="lamp-cone"></div>
+          <div class="lamp-glow-floor"></div>
+
+          <!-- Partikel cahaya bintang / kunang-kunang emas krem -->
+          <span
+            class="firefly"
+            style="left: 18%; top: 34%; --dur: 5.2s; --delay: 0s"
+          ></span>
+          <span
+            class="firefly"
+            style="left: 78%; top: 28%; --dur: 6.1s; --delay: 1.2s"
+          ></span>
+          <span
+            class="firefly"
+            style="left: 28%; top: 68%; --dur: 4.8s; --delay: 0.7s"
+          ></span>
+          <span
+            class="firefly"
+            style="left: 74%; top: 64%; --dur: 5.7s; --delay: 2.1s"
+          ></span>
+          <span
+            class="firefly"
+            style="left: 44%; top: 76%; --dur: 6.4s; --delay: 1.6s"
+          ></span>
+          <span
+            class="firefly"
+            style="left: 62%; top: 44%; --dur: 4.5s; --delay: 0.4s"
+          ></span>
+
+          <!-- Badge Status Auth & Sakelar Lampu -->
+          <div
+            class="relative z-10 flex flex-wrap items-center justify-between gap-2"
+          >
+            <span
+              class="inline-flex items-center gap-2 rounded-full bg-[#173B32]/90 border border-[#D8C28A]/40 px-3 py-1 text-[11px] font-heading font-bold text-[#D8C28A]"
+            >
+              <span>Supabase Auth</span>
+              <span
+                class="h-2 w-2 rounded-full bg-[#D8C28A] inline-block"
+              ></span>
+            </span>
+            <button
+              type="button"
+              id="lamp-switch-btn"
+              class="rounded-full bg-[#173B32]/90 hover:bg-[#D8C28A]/20 border border-[#D8C28A]/35 px-3 py-1 text-[11px] font-bold text-[#F2EEE3] cursor-pointer transition-colors"
+            >
+              Lampu: Menyala (Klik/Tarik)
+            </button>
+          </div>
+
+          <!-- Ilustrasi SVG Lampu Gantung dengan Palet Forest Cream -->
+          <div
+            class="relative z-10 flex flex-col items-center justify-center my-2"
+          >
+            <div
+              id="lamp-assembly"
+              class="lamp-assembly flex flex-col items-center cursor-pointer"
+              title="Klik atau tarik lampu untuk menyalakan/mematikan cahaya"
+            >
+              <svg
+                width="190"
+                height="235"
+                viewBox="0 0 190 235"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-label="Lampu gantung observatorium Forest Cream"
+              >
+                <!-- Kabel gantung -->
+                <rect x="93" y="0" width="4" height="68" fill="#255448" />
+                <!-- Tali penarik & kenop -->
+                <line
+                  x1="124"
+                  y1="96"
+                  x2="124"
+                  y2="156"
+                  stroke="#8FA39B"
+                  stroke-width="2"
+                  stroke-dasharray="3 2"
+                />
+                <ellipse cx="124" cy="162" rx="5.5" ry="8" fill="#D8C28A" />
+                <!-- Kap lampu -->
+                <path
+                  d="M46 98C46 73 67 58 95 58C123 58 144 73 144 98H46Z"
+                  fill="#173B32"
+                  stroke="#D8C28A"
+                  stroke-width="2"
+                />
+                <rect
+                  x="42"
+                  y="96"
+                  width="106"
+                  height="7"
+                  rx="3.5"
+                  fill="#255448"
+                />
+                <!-- Bohlam hangat -->
+                <ellipse cx="95" cy="108" rx="22" ry="11" fill="#F2EEE3" />
+                <!-- Tiang & kaki lampu -->
+                <rect x="92" y="122" width="6" height="96" fill="#1E4A3F" />
+                <ellipse
+                  cx="95"
+                  cy="220"
+                  rx="32"
+                  ry="6"
+                  fill="#173B32"
+                  stroke="#D8C28A"
+                  stroke-width="1.5"
+                />
+              </svg>
+            </div>
+            <div
+              class="lamp-bulb-glow w-12 h-2.5 -mt-28 pointer-events-none"
+            ></div>
+            <p class="mt-28 text-center text-xs text-[#F2EEE3]/90 max-w-xs">
+              <strong class="font-heading text-[#D8C28A]"
+                >Zijfuady Falak &amp; Astronomi</strong
+              >
+              — Tarik/klik lampu gantung untuk sakelar cahaya ruang
+              observatorium.
+            </p>
+          </div>
+
+          <!-- Ringkasan Modul di Bawah Lampu -->
+          <div
+            class="relative z-10 rounded-2xl bg-[#0F2A24]/85 border border-[#D8C28A]/25 px-3.5 py-2.5 text-[11px] text-[#8FA39B] flex flex-wrap items-center justify-between gap-2"
+          >
+            <span
+              >Meeus &bull; DE421 &bull; Kemenag RI &bull; Irsyadul Murid</span
+            >
+            <span
+              id="cf-auth-token-pill"
+              class="font-mono text-[#D8C28A] font-semibold"
+              >Supabase Auth: Siap</span
+            >
+          </div>
+        </div>
+
+        <!-- Panel Kanan: Kartu Login dengan Sudut Membulat & Font Poppins -->
+        <div
+          class="login-panel-card lg:col-span-6 p-6 sm:p-8 flex flex-col justify-center"
+        >
+          <div class="text-center sm:text-left">
+            <div
+              class="text-[11px] uppercase tracking-widest text-[#D8C28A] font-heading font-bold"
+            >
+              Zijfuady Portal
+            </div>
+            <h1
+              class="text-2xl sm:text-3xl font-heading font-extrabold text-[#F2EEE3] mt-0.5 tracking-tight"
+            >
+              Welcome Back
+            </h1>
+            <p class="text-xs sm:text-sm text-[#8FA39B] mt-1">
+              Enter your details to access your Zijfuady astronomy &amp; falak
+              account
+            </p>
+          </div>
+
+          <form id="login-form" novalidate class="mt-5 space-y-3.5">
+            <!-- Username / Nama -->
+            <div>
+              <label for="login-name" class="sr-only">Username / Nama</label>
+              <div class="relative flex items-center">
+                <span
+                  class="absolute left-3.5 text-[#8FA39B] pointer-events-none"
+                  aria-hidden="true"
+                >
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
+                    />
+                  </svg>
+                </span>
+                <input
+                  type="text"
+                  id="login-name"
+                  required
+                  placeholder="Username"
+                  class="login-input w-full pl-10 pr-3.5 py-2.5 text-sm"
+                />
+              </div>
+            </div>
+
+            <!-- Email Address / Gmail -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label
+                  for="login-email"
+                  class="text-[11px] font-semibold text-[#8FA39B]"
+                  >Email Address (Gmail / Email)</label
+                >
+                <button
+                  type="button"
+                  id="gmail-autofill-btn"
+                  class="text-[11px] font-bold text-[#D8C28A] hover:underline cursor-pointer"
+                >
+                  Isi Otomatis Gmail
+                </button>
+              </div>
+              <div class="relative flex items-center">
+                <span
+                  class="absolute left-3.5 text-[#8FA39B] pointer-events-none"
+                  aria-hidden="true"
+                >
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"
+                    />
+                  </svg>
+                </span>
+                <input
+                  type="email"
+                  id="login-email"
+                  required
+                  placeholder="Email Address (contoh: nama@gmail.com)"
+                  class="login-input w-full pl-10 pr-3.5 py-2.5 text-sm"
+                />
+              </div>
+            </div>
+
+            <!-- Password dengan tombol Lihat/Sembunyikan & Salin -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label
+                  for="login-password"
+                  class="text-[11px] font-semibold text-[#8FA39B]"
+                  >Password</label
+                >
+                <span
+                  id="password-visibility-status"
+                  class="text-[11px] font-mono text-[#8FA39B]"
+                  >Status: Tersembunyi</span
+                >
+              </div>
+              <div class="relative flex items-center">
+                <span
+                  class="absolute left-3.5 text-[#8FA39B] pointer-events-none"
+                  aria-hidden="true"
+                >
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"
+                    />
+                  </svg>
+                </span>
+                <input
+                  type="password"
+                  id="login-password"
+                  required
+                  minlength="6"
+                  placeholder="Password (minimal 6 karakter)"
+                  class="login-input w-full pl-10 pr-28 py-2.5 text-sm font-mono"
+                />
+                <div class="absolute right-1.5 flex items-center gap-1">
+                  <button
+                    type="button"
+                    id="copy-password-btn"
+                    title="Salin kata sandi"
+                    class="rounded-lg border border-[#D8C28A]/25 bg-[#173B32] hover:bg-[#D8C28A]/15 px-2 py-1 text-[11px] font-bold text-[#F2EEE3] cursor-pointer select-none"
+                  >
+                    Salin
+                  </button>
+                  <button
+                    type="button"
+                    id="toggle-password-btn"
+                    aria-controls="login-password"
+                    aria-pressed="false"
+                    aria-label="Tampilkan kata sandi"
+                    class="rounded-lg border border-[#D8C28A]/45 bg-[#D8C28A]/15 hover:bg-[#D8C28A]/25 px-2.5 py-1 text-[11px] font-bold text-[#D8C28A] cursor-pointer select-none"
+                  >
+                    Lihat
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div
+              id="login-error"
+              class="hidden rounded-xl border border-rose-400/45 bg-rose-950/75 px-3.5 py-2 text-xs text-rose-200"
+              role="alert"
+            ></div>
+
+            <button
+              type="submit"
+              id="email-login-submit-btn"
+              class="accent-cream-btn w-full py-2.5 px-4 text-sm font-extrabold cursor-pointer"
+            >
+              Masuk dengan Email
+            </button>
+            <button
+              type="button"
+              id="signup-btn"
+              class="w-full rounded-xl border border-[#D8C28A]/40 bg-[#D8C28A]/10 py-2.5 px-4 text-sm font-bold text-[#D8C28A] hover:bg-[#D8C28A]/20 cursor-pointer"
+            >
+              Buat Akun Email
+            </button>
+            <button
+              type="button"
+              id="guest-login-btn"
+              class="w-full rounded-xl border border-[#D8C28A]/25 bg-[#0F2A24] py-2.5 px-4 text-sm font-bold text-[#F2EEE3] hover:bg-[#D8C28A]/15 cursor-pointer"
+            >
+              Lanjut sebagai Tamu
+            </button>
+
+            <div
+              class="rounded-xl border border-[#D8C28A]/25 bg-[#0F2A24]/80 px-3.5 py-2 text-xs text-[#8FA39B]"
+            >
+              Login menggunakan Supabase Auth &bull; Mode Akses Tamu Tersedia.
+            </div>
+
+            <!-- Tombol Google / Gmail & GitHub -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                id="google-redirect-btn"
+                class="rounded-xl border border-[#D8C28A]/25 bg-[#0F2A24] hover:bg-[#D8C28A]/15 py-2.5 px-3 text-xs font-bold text-[#F2EEE3] flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              >
+                <svg
+                  class="w-4 h-4 shrink-0"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill="#EA4335"
+                    d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"
+                  />
+                  <path
+                    fill="#4285F4"
+                    d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-9.1z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"
+                  />
+                </svg>
+                <span>Google / Gmail</span>
+              </button>
+
+              <button
+                type="button"
+                id="github-login-btn"
+                class="rounded-xl border border-[#D8C28A]/25 bg-[#0F2A24] hover:bg-[#D8C28A]/15 py-2.5 px-3 text-xs font-bold text-[#F2EEE3] flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              >
+                <svg
+                  class="w-4 h-4 fill-current shrink-0"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"
+                  />
+                </svg>
+                <span>GitHub</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- APLIKASI UTAMA ZIJFUADY SETELAH LOGIN (FOREST CREAM & ROUNDED CORNERS)-->
+    <!-- ===================================================================== -->
+    <div id="main-app" class="hidden min-h-screen flex flex-col">
+      <div
+        id="drawer-backdrop"
+        class="no-print fixed inset-0 z-40 hidden bg-[#061411]/75"
+      ></div>
+      <aside
+        id="side-drawer"
+        class="no-print closed fixed top-0 left-0 bottom-0 z-50 w-72 rounded-r-3xl bg-[#173B32] text-[#F2EEE3] border-r border-[#D8C28A]/30 p-5 flex flex-col justify-between shadow-2xl"
+      >
+        <div>
+          <div
+            class="flex items-center justify-between border-b border-[#D8C28A]/25 pb-4"
+          >
+            <div>
+              <div
+                class="text-xl font-heading font-extrabold tracking-wide text-[#D8C28A]"
+              >
+                ZIJFUADY
+              </div>
+              <div class="text-xs text-[#8FA39B]">
+                Astronomi &amp; Ilmu Falak
+              </div>
+            </div>
+            <button
+              type="button"
+              id="close-drawer-btn"
+              class="rounded-xl border border-[#D8C28A]/35 px-2.5 py-1 text-sm hover:bg-[#D8C28A]/20 cursor-pointer"
+            >
+              &#10005;
+            </button>
+          </div>
+
+          <div class="mt-4">
+            <div
+              class="text-xs uppercase tracking-widest text-[#8FA39B] px-2 mb-2 font-heading font-bold"
+            >
+              Menu Utama
+            </div>
+            <nav class="space-y-1 text-sm">
+              <button
+                type="button"
+                data-route="dashboard"
+                class="nav-link w-full rounded-xl text-left px-3.5 py-2.5 font-semibold transition-colors cursor-pointer hover:bg-[#D8C28A]/15"
+              >
+                Beranda Dashboard
+              </button>
+              <button
+                type="button"
+                data-route="kiblat"
+                class="nav-link w-full rounded-xl text-left px-3.5 py-2.5 font-semibold transition-colors cursor-pointer hover:bg-[#D8C28A]/15"
+              >
+                1. Arah Kiblat
+              </button>
+              <button
+                type="button"
+                data-route="shalat"
+                class="nav-link w-full rounded-xl text-left px-3.5 py-2.5 font-semibold transition-colors cursor-pointer hover:bg-[#D8C28A]/15"
+              >
+                2. Awal Waktu Shalat
+              </button>
+              <button
+                type="button"
+                data-route="awal-bulan"
+                class="nav-link w-full rounded-xl text-left px-3.5 py-2.5 font-semibold transition-colors cursor-pointer hover:bg-[#D8C28A]/15"
+              >
+                3. Awal Bulan
+              </button>
+              <button
+                type="button"
+                data-route="kalender"
+                class="nav-link w-full rounded-xl text-left px-3.5 py-2.5 font-semibold transition-colors cursor-pointer hover:bg-[#D8C28A]/15"
+              >
+                4. Kalender Hijriah
+              </button>
+              <button
+                type="button"
+                data-route="ephemeris"
+                class="nav-link w-full rounded-xl text-left px-3.5 py-2.5 font-semibold transition-colors cursor-pointer hover:bg-[#D8C28A]/15"
+              >
+                5. Tabel Ephemeris
+              </button>
+              <button
+                type="button"
+                data-route="data-perhitungan"
+                class="nav-link w-full rounded-xl text-left px-3.5 py-2.5 font-semibold transition-colors cursor-pointer hover:bg-[#D8C28A]/15"
+              >
+                6. Data Perhitungan
+              </button>
+            </nav>
+          </div>
+        </div>
+
+        <div
+          class="rounded-2xl border border-[#D8C28A]/30 bg-[#0F2A24] p-3.5 text-xs"
+        >
+          <div
+            class="font-heading font-bold text-[#D8C28A]"
+            id="drawer-user-name"
+          >
+            Muhammad Zahrul Fuady
+          </div>
+          <div
+            class="text-[#8FA39B] truncate mt-0.5 font-mono"
+            id="drawer-user-email"
+          >
+            zahrul.fuady@gmail.com
+          </div>
+          <div
+            class="mt-2 flex items-center justify-between text-[11px] text-[#D8C28A]"
+          >
+            <span>Cloudflare Shield</span>
+            <span>Aktif</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- HEADER DASHBOARD BERBENTUK ROUNDED CORNERS (SUDUT MEMBULAT) -->
+      <header
+        class="no-print sticky top-3 z-30 mx-auto w-[calc(100%-2rem)] max-w-6xl rounded-2xl border border-[#D8C28A]/40 bg-[#173B32]/95 backdrop-blur-md text-[#F2EEE3] shadow-xl"
+      >
+        <div
+          class="px-4 py-3 flex flex-wrap items-center justify-between gap-2"
+        >
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              id="open-drawer-btn"
+              class="rounded-xl border border-[#D8C28A]/40 bg-[#0F2A24] hover:bg-[#D8C28A] hover:text-[#0F2A24] px-3 py-2 text-sm font-bold cursor-pointer transition-colors"
+              aria-label="Buka Menu"
+            >
+              &#9776;
+            </button>
+            <div class="border-l-2 border-[#D8C28A] pl-3">
+              <div
+                id="topbar-title"
+                class="text-base sm:text-lg font-heading font-extrabold leading-tight tracking-tight text-[#F2EEE3]"
+              >
+                Beranda Dashboard
+              </div>
+              <div id="topbar-subtitle" class="text-xs text-[#8FA39B]">
+                Zijfuady &bull; Meeus &times; DE421 &times; Kemenag RI &times;
+                Irsyadul Murid
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="alarm-master-btn"
+              class="rounded-xl border border-[#D8C28A]/45 bg-[#D8C28A]/15 hover:bg-[#D8C28A]/25 px-3 py-1.5 text-xs font-bold text-[#D8C28A] cursor-pointer"
+            >
+              Adzan: ON
+            </button>
+            <button
+              type="button"
+              id="theme-toggle-btn"
+              class="rounded-xl border border-[#D8C28A]/35 bg-[#0F2A24] hover:bg-[#D8C28A]/20 px-3 py-1.5 text-xs font-bold text-[#F2EEE3] cursor-pointer"
+            >
+              Mode: Gelap
+            </button>
+            <button
+              type="button"
+              id="logout-btn"
+              class="rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-rose-400/40 px-3 py-1.5 text-xs font-bold text-rose-100 cursor-pointer"
+            >
+              Keluar
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main
+        id="export-root"
+        class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 space-y-6"
+      >
+        <!-- KARTU SAMBUTAN ROUNDED CORNERS -->
+        <section class="app-card p-5 sm:p-6 ref-card-shadow">
+          <div
+            class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4"
+          >
+            <div class="max-w-3xl">
+              <div
+                class="text-xs uppercase tracking-widest text-[#D8C28A] font-heading font-bold"
+              >
+                Assalamu’alaikum Wr. Wb.
+              </div>
+              <h2
+                id="welcome-greeting"
+                class="text-xl sm:text-2xl font-heading font-extrabold mt-1 leading-snug"
+              >
+                Selamat datang di ZIJFUADY, Muhammad Zahrul Fuady...
+              </h2>
+              <p
+                id="welcome-subgreeting"
+                class="text-sm sm:text-base text-muted-forest mt-2 leading-relaxed"
+              >
+                sebuah platform integrasi astronomi dan ilmu falak yang
+                memadukan ketelitian sains dan nilai-nilai syariat Islam.<br />
+                Melalui pendekatan Jean Meeus, Ephemeris DE421, Kemenag RI, dan
+                Kitab Irsyadul Murid, ZIJFUADY hadir untuk menghadirkan
+                perhitungan astronomis yang akurat, ilmiah, dan berlandaskan
+                khazanah keilmuan islam.
+              </p>
+            </div>
+
+            <div class="no-print flex flex-wrap items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                data-export-fmt="pdf"
+                class="export-btn rounded-xl border border-[#D8C28A]/40 px-3 py-1.5 text-xs font-bold hover:bg-[#D8C28A] hover:text-[#0F2A24] cursor-pointer transition-colors"
+              >
+                Ekspor PDF
+              </button>
+              <button
+                type="button"
+                data-export-fmt="png"
+                class="export-btn rounded-xl border border-[#D8C28A]/40 px-3 py-1.5 text-xs font-bold hover:bg-[#D8C28A] hover:text-[#0F2A24] cursor-pointer transition-colors"
+              >
+                Ekspor PNG
+              </button>
+              <button
+                type="button"
+                data-export-fmt="jpg"
+                class="export-btn rounded-xl border border-[#D8C28A]/40 px-3 py-1.5 text-xs font-bold hover:bg-[#D8C28A] hover:text-[#0F2A24] cursor-pointer transition-colors"
+              >
+                Ekspor JPG
+              </button>
+              <button
+                type="button"
+                data-export-fmt="excel"
+                class="export-btn rounded-xl bg-[#D8C28A] hover:bg-[#e5d2a1] px-3 py-1.5 text-xs font-extrabold text-[#0F2A24] cursor-pointer transition-colors"
+              >
+                Ekspor Excel
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel Parameter Lokasi & Waktu Aktif -->
+        <section
+          id="calculation-input-panel"
+          class="app-card hidden p-4 sm:p-5 ref-card-shadow"
+        >
+          <div
+            class="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8C28A]/25 pb-3"
+          >
+            <div>
+              <div
+                class="text-xs uppercase tracking-wider text-[#D8C28A] font-heading font-bold"
+              >
+                Parameter Lokasi &amp; Waktu Perhitungan Aktif
+              </div>
+              <div id="param-panel-caption" class="text-sm font-bold mt-0.5">
+                Sesuaikan koordinat, elevasi, zona waktu, dan tanggal untuk
+                modul yang sedang ditinjau.
+              </div>
+            </div>
+            <button
+              type="button"
+              id="gps-btn"
+              class="no-print rounded-xl bg-[#D8C28A] hover:bg-[#e5d2a1] px-3 py-1.5 text-xs font-extrabold text-[#0F2A24] cursor-pointer"
+            >
+              Deteksi GPS Lokasi
+            </button>
+          </div>
+
+          <div
+            class="mt-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 text-xs"
+          >
+            <div>
+              <label
+                for="inp-provinsi"
+                class="block font-bold mb-1 text-muted-forest"
+                >Provinsi</label
+              >
+              <input
+                type="text"
+                id="inp-provinsi"
+                value="Jawa Tengah"
+                class="w-full px-2.5 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label
+                for="inp-kota"
+                class="block font-bold mb-1 text-muted-forest"
+                >Kota / Kab.</label
+              >
+              <select id="inp-kota" class="w-full px-2.5 py-2 text-sm">
+                <option value="semarang" selected>Semarang</option>
+                <option value="kudus">Kudus</option>
+                <option value="jakarta">Jakarta</option>
+                <option value="yogyakarta">Yogyakarta</option>
+                <option value="surabaya">Surabaya</option>
+                <option value="makassar">Makassar</option>
+                <option value="jayapura">Jayapura</option>
+              </select>
+            </div>
+            <div>
+              <label
+                for="inp-markaz"
+                class="block font-bold mb-1 text-muted-forest"
+                >Nama Markaz</label
+              >
+              <input
+                type="text"
+                id="inp-markaz"
+                value="Observatorium Zijfuady"
+                class="w-full px-2.5 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label
+                for="inp-lat"
+                class="block font-bold mb-1 text-muted-forest"
+                >Lintang (°)</label
+              >
+              <input
+                type="number"
+                step="0.000001"
+                id="inp-lat"
+                value="-6.9917667"
+                class="w-full px-2.5 py-2 text-sm font-mono tabular-nums"
+              />
+            </div>
+            <div>
+              <label
+                for="inp-lon"
+                class="block font-bold mb-1 text-muted-forest"
+                >Bujur (°)</label
+              >
+              <input
+                type="number"
+                step="0.000001"
+                id="inp-lon"
+                value="110.3481139"
+                class="w-full px-2.5 py-2 text-sm font-mono tabular-nums"
+              />
+            </div>
+            <div>
+              <label
+                for="inp-elev"
+                class="block font-bold mb-1 text-muted-forest"
+                >Elevasi (MDPL)</label
+              >
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                id="inp-elev"
+                value="99"
+                class="w-full px-2.5 py-2 text-sm font-mono tabular-nums"
+              />
+            </div>
+            <div>
+              <label for="inp-tz" class="block font-bold mb-1 text-muted-forest"
+                >Zona Waktu</label
+              >
+              <select id="inp-tz" class="w-full px-2.5 py-2 text-sm">
+                <option value="7" selected>WIB (UTC+7)</option>
+                <option value="8">WITA (UTC+8)</option>
+                <option value="9">WIT (UTC+9)</option>
+              </select>
+            </div>
+            <div>
+              <label
+                for="inp-date"
+                class="block font-bold mb-1 text-muted-forest"
+                >Tanggal Masehi</label
+              >
+              <input
+                type="date"
+                id="inp-date"
+                value="2026-12-15"
+                class="w-full px-2.5 py-2 text-sm font-mono tabular-nums"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- HALAMAN BERANDA DASHBOARD -->
+        <section id="view-dashboard" class="space-y-6">
+          <div class="app-card p-4 ref-card-shadow">
+            <div
+              class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-xs"
+            >
+              <button
+                type="button"
+                data-route="dashboard"
+                class="rounded-2xl bg-[#D8C28A] hover:bg-[#e5d2a1] text-[#0F2A24] border border-[#D8C28A] px-3 py-3 font-heading font-bold text-left shadow-md cursor-pointer transition-all"
+              >
+                <div
+                  class="text-[10px] uppercase tracking-wider text-[#0F2A24]/80"
+                >
+                  Beranda
+                </div>
+                <div class="text-sm font-extrabold mt-0.5">Dashboard</div>
+              </button>
+              <button
+                type="button"
+                data-route="kiblat"
+                class="app-subcard hover:border-[#D8C28A] hover:bg-[#D8C28A]/15 px-3 py-3 font-heading font-bold text-left cursor-pointer transition-all"
+              >
+                <div
+                  class="text-[10px] uppercase tracking-wider text-[#D8C28A]"
+                >
+                  Modul 01
+                </div>
+                <div class="text-sm font-bold mt-0.5">Arah Kiblat</div>
+              </button>
+              <button
+                type="button"
+                data-route="shalat"
+                class="app-subcard hover:border-[#D8C28A] hover:bg-[#D8C28A]/15 px-3 py-3 font-heading font-bold text-left cursor-pointer transition-all"
+              >
+                <div
+                  class="text-[10px] uppercase tracking-wider text-[#D8C28A]"
+                >
+                  Modul 02
+                </div>
+                <div class="text-sm font-bold mt-0.5">Waktu Shalat</div>
+              </button>
+              <button
+                type="button"
+                data-route="awal-bulan"
+                class="app-subcard hover:border-[#D8C28A] hover:bg-[#D8C28A]/15 px-3 py-3 font-heading font-bold text-left cursor-pointer transition-all"
+              >
+                <div
+                  class="text-[10px] uppercase tracking-wider text-[#D8C28A]"
+                >
+                  Modul 03
+                </div>
+                <div class="text-sm font-bold mt-0.5">Awal Bulan</div>
+              </button>
+              <button
+                type="button"
+                data-route="kalender"
+                class="app-subcard hover:border-[#D8C28A] hover:bg-[#D8C28A]/15 px-3 py-3 font-heading font-bold text-left cursor-pointer transition-all"
+              >
+                <div
+                  class="text-[10px] uppercase tracking-wider text-[#D8C28A]"
+                >
+                  Modul 04
+                </div>
+                <div class="text-sm font-bold mt-0.5">Kalender</div>
+              </button>
+              <button
+                type="button"
+                data-route="ephemeris"
+                class="app-subcard hover:border-[#D8C28A] hover:bg-[#D8C28A]/15 px-3 py-3 font-heading font-bold text-left cursor-pointer transition-all"
+              >
+                <div
+                  class="text-[10px] uppercase tracking-wider text-[#D8C28A]"
+                >
+                  Modul 05
+                </div>
+                <div class="text-sm font-bold mt-0.5">Ephemeris</div>
+              </button>
+              <button
+                type="button"
+                data-route="data-perhitungan"
+                class="app-subcard hover:border-[#D8C28A] hover:bg-[#D8C28A]/15 px-3 py-3 font-heading font-bold text-left cursor-pointer transition-all"
+              >
+                <div
+                  class="text-[10px] uppercase tracking-wider text-[#D8C28A]"
+                >
+                  Modul 06
+                </div>
+                <div class="text-sm font-bold mt-0.5">Data Hisab</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <!-- Panel Kiri Dashboard: Langit Dinamis Alami & Navigasi Modul Sudut Membulat -->
+            <div
+              class="lg:col-span-6 rounded-3xl overflow-hidden border border-[#D8C28A]/30 ref-card-shadow flex flex-col bg-[#173B32]"
+            >
+              <div
+                id="hero-sky"
+                class="sky-scene sky-tahajud p-5 sm:p-6 min-h-[255px] flex flex-col justify-between text-white border-b border-[#D8C28A]/25"
+              >
+                <div
+                  id="hero-sun"
+                  class="sun-orb"
+                  style="left: 72%; top: 76%; opacity: 0.25"
+                ></div>
+                <div class="horizon-line"></div>
+
+                <div
+                  class="relative z-10 flex items-center justify-between gap-2 text-xs"
+                >
+                  <span
+                    id="hero-city-pill"
+                    class="rounded-full bg-black/40 border border-white/25 px-3 py-1 font-heading font-bold text-white"
+                  >
+                    Semarang &bull; WIB
+                  </span>
+                  <span
+                    id="hero-sky-phase"
+                    class="rounded-full bg-black/45 border border-amber-300/45 px-3 py-1 font-heading font-bold text-amber-200"
+                  >
+                    Awal Masuk Tahajud
+                  </span>
+                </div>
+
+                <div
+                  class="relative z-10 my-3 flex items-end justify-between gap-4"
+                >
+                  <div>
+                    <div
+                      id="hero-day-name"
+                      class="text-xl font-heading font-bold text-white"
+                    >
+                      Selasa
+                    </div>
+                    <div id="hero-greg-full" class="text-sm text-white/90">
+                      15 Desember 2026
+                    </div>
+                    <div
+                      id="hero-clock"
+                      class="text-3xl sm:text-4xl font-extrabold font-mono tabular-nums mt-1 text-white"
+                    >
+                      04:08:00
+                    </div>
+                  </div>
+                  <div
+                    class="text-right max-w-[215px] rounded-2xl bg-black/35 border border-white/20 px-3 py-2"
+                  >
+                    <div
+                      class="text-[11px] uppercase tracking-wider text-amber-200 font-heading font-bold"
+                    >
+                      Langit Awal Waktu
+                    </div>
+                    <div
+                      id="hero-sky-desc"
+                      class="text-xs leading-snug mt-0.5 text-white/95"
+                    >
+                      Langit malam gelap di ufuk timur sebelum fajar shadiq.
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  class="relative z-10 flex flex-wrap items-center justify-between gap-2 text-xs text-white"
+                >
+                  <span
+                    id="hero-qibla-tag"
+                    class="font-bold font-mono tabular-nums text-amber-200"
+                    >1. Arah Kiblat: 294° 46' 12.40"</span
+                  >
+                  <button
+                    type="button"
+                    id="sim-sky-btn"
+                    class="no-print rounded-xl bg-black/40 hover:bg-black/60 border border-white/25 px-2.5 py-1 text-[11px] font-bold cursor-pointer transition-colors"
+                  >
+                    Simulasi Langit Shalat
+                  </button>
+                </div>
+              </div>
+
+              <div
+                class="p-4 sm:p-5 flex-1 flex flex-col justify-between bg-[#173B32]"
+              >
+                <div
+                  class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center text-[#F2EEE3]"
+                >
+                  <button
+                    type="button"
+                    data-route="kiblat"
+                    class="rounded-2xl bg-[#0F2A24] hover:bg-[#D8C28A] hover:text-[#0F2A24] border border-[#D8C28A]/30 p-3.5 flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors group"
+                  >
+                    <span
+                      class="text-xs font-mono font-bold text-[#D8C28A] group-hover:text-[#0F2A24]"
+                      >01</span
+                    >
+                    <span class="text-sm font-heading font-bold leading-tight"
+                      >Arah Kiblat</span
+                    >
+                  </button>
+                  <button
+                    type="button"
+                    data-route="shalat"
+                    class="rounded-2xl bg-[#0F2A24] hover:bg-[#D8C28A] hover:text-[#0F2A24] border border-[#D8C28A]/30 p-3.5 flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors group"
+                  >
+                    <span
+                      class="text-xs font-mono font-bold text-[#D8C28A] group-hover:text-[#0F2A24]"
+                      >02</span
+                    >
+                    <span class="text-sm font-heading font-bold leading-tight"
+                      >Awal Waktu Shalat</span
+                    >
+                  </button>
+                  <button
+                    type="button"
+                    data-route="awal-bulan"
+                    class="rounded-2xl bg-[#0F2A24] hover:bg-[#D8C28A] hover:text-[#0F2A24] border border-[#D8C28A]/30 p-3.5 flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors group"
+                  >
+                    <span
+                      class="text-xs font-mono font-bold text-[#D8C28A] group-hover:text-[#0F2A24]"
+                      >03</span
+                    >
+                    <span class="text-sm font-heading font-bold leading-tight"
+                      >Awal Bulan</span
+                    >
+                  </button>
+                  <button
+                    type="button"
+                    data-route="kalender"
+                    class="rounded-2xl bg-[#0F2A24] hover:bg-[#D8C28A] hover:text-[#0F2A24] border border-[#D8C28A]/30 p-3.5 flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors group"
+                  >
+                    <span
+                      class="text-xs font-mono font-bold text-[#D8C28A] group-hover:text-[#0F2A24]"
+                      >04</span
+                    >
+                    <span class="text-sm font-heading font-bold leading-tight"
+                      >Kalender Hijriah</span
+                    >
+                  </button>
+                  <button
+                    type="button"
+                    data-route="ephemeris"
+                    class="rounded-2xl bg-[#0F2A24] hover:bg-[#D8C28A] hover:text-[#0F2A24] border border-[#D8C28A]/30 p-3.5 flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors group"
+                  >
+                    <span
+                      class="text-xs font-mono font-bold text-[#D8C28A] group-hover:text-[#0F2A24]"
+                      >05</span
+                    >
+                    <span class="text-sm font-heading font-bold leading-tight"
+                      >Tabel Ephemeris</span
+                    >
+                  </button>
+                  <button
+                    type="button"
+                    data-route="data-perhitungan"
+                    class="rounded-2xl bg-[#0F2A24] hover:bg-[#D8C28A] hover:text-[#0F2A24] border border-[#D8C28A]/30 p-3.5 flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors group"
+                  >
+                    <span
+                      class="text-xs font-mono font-bold text-[#D8C28A] group-hover:text-[#0F2A24]"
+                      >06</span
+                    >
+                    <span class="text-sm font-heading font-bold leading-tight"
+                      >Data Perhitungan</span
+                    >
+                  </button>
+                </div>
+
+                <div
+                  class="mt-4 rounded-2xl bg-[#0F2A24] border border-[#D8C28A]/30 p-3.5 text-[#F2EEE3] text-xs flex flex-wrap items-center justify-between gap-2 font-mono tabular-nums"
+                >
+                  <div>
+                    <span class="text-[#8FA39B]">Awal Bulan Berikutnya:</span>
+                    <strong id="dash-hijri-summary" class="ml-1 text-[#D8C28A]"
+                      >Rajab 1448 H</strong
+                    >
+                  </div>
+                  <div>
+                    <span class="text-[#8FA39B]">Waktu Shalat Berikutnya:</span>
+                    <strong id="dash-next-countdown" class="ml-1 text-[#F2EEE3]"
+                      >--:--:--</strong
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel Kanan Dashboard: Jadwal Waktu Shalat Forest Cream -->
+            <div
+              class="lg:col-span-6 rounded-3xl overflow-hidden border border-[#D8C28A]/30 ref-card-shadow flex flex-col bg-[#173B32] text-[#F2EEE3]"
+            >
+              <div
+                class="p-5 sm:p-6 pb-3.5 flex flex-wrap items-start justify-between gap-3 border-b border-[#D8C28A]/20"
+              >
+                <div>
+                  <div
+                    id="right-city-label"
+                    class="text-sm font-heading font-bold text-[#D8C28A]"
+                  >
+                    Semarang &bull; WIB
+                  </div>
+                  <div
+                    id="right-greg-date"
+                    class="text-xl sm:text-2xl font-heading font-extrabold mt-0.5 text-[#F2EEE3]"
+                  >
+                    15 Desember 2026
+                  </div>
+                  <div
+                    id="right-hijri-date"
+                    class="text-xs font-bold text-[#8FA39B] mt-0.5"
+                  >
+                    Jumadil Akhir 1448 H
+                  </div>
+                </div>
+                <div class="text-right">
+                  <button
+                    type="button"
+                    id="right-method-switch"
+                    class="rounded-xl bg-[#0F2A24] hover:bg-[#D8C28A] hover:text-[#0F2A24] border border-[#D8C28A]/40 px-3 py-1.5 text-xs font-bold text-[#D8C28A] cursor-pointer transition-colors"
+                  >
+                    Metode: Irsyadul Murid
+                  </button>
+                  <div
+                    id="right-jd-text"
+                    class="text-[11px] font-mono font-bold text-[#8FA39B] mt-1 tabular-nums"
+                  >
+                    JD --
+                  </div>
+                </div>
+              </div>
+
+              <div class="px-4 sm:px-6 pt-4 pb-3">
+                <div
+                  id="week-strip"
+                  class="grid grid-cols-7 gap-1 rounded-2xl bg-[#0F2A24] border border-[#D8C28A]/25 p-2 text-center text-xs font-mono tabular-nums"
+                ></div>
+              </div>
+
+              <div
+                class="px-4 sm:px-6 pb-4 flex-1 flex flex-col justify-between"
+              >
+                <div
+                  id="dashboard-prayer-list"
+                  class="rounded-2xl bg-[#0F2A24]/70 border border-[#D8C28A]/25 p-3 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 text-sm font-mono tabular-nums"
+                ></div>
+
+                <div
+                  class="mt-3 pt-2 border-t border-[#D8C28A]/20 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#8FA39B]"
+                >
+                  <span>Alarm Adzan Otomatis Setiap Awal Waktu Shalat</span>
+                  <button
+                    type="button"
+                    id="test-adzan-btn"
+                    class="no-print rounded-xl bg-[#D8C28A] hover:bg-[#e5d2a1] text-[#0F2A24] px-3 py-1.5 text-xs font-extrabold cursor-pointer"
+                  >
+                    Uji Adzan
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1. MODUL ARAH KIBLAT -->
+        <section id="view-kiblat" class="hidden space-y-5">
+          <div class="app-card p-5 sm:p-6 ref-card-shadow space-y-5">
+            <div
+              class="flex flex-wrap items-center justify-between gap-3 border-b border-[#D8C28A]/25 pb-3.5"
+            >
+              <div>
+                <div
+                  class="text-xs uppercase tracking-wider text-[#D8C28A] font-heading font-bold"
+                >
+                  Modul 01 &bull; Zijfuady &times; Meeus
+                </div>
+                <h3
+                  class="text-xl sm:text-2xl font-heading font-extrabold mt-0.5"
+                >
+                  Perhitungan Arah Kiblat (Spherical Trigonometry)
+                </h3>
+              </div>
+              <button
+                type="button"
+                data-route="dashboard"
+                class="rounded-xl border border-[#D8C28A]/40 px-3.5 py-1.5 text-xs font-bold hover:bg-[#D8C28A] hover:text-[#0F2A24] cursor-pointer"
+              >
+                &larr; Kembali ke Beranda
+              </button>
+            </div>
+
+            <div
+              id="kiblat-summary-grid"
+              class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 font-mono tabular-nums"
+            ></div>
+
+            <div class="app-subcard p-4 sm:p-5">
+              <h4
+                class="text-sm font-heading font-bold uppercase tracking-wider text-[#D8C28A] mb-3"
+              >
+                Rincian Perhitungan Koordinat, Azimuth, BU, UB &amp; Jarak Sudut
+              </h4>
+              <div
+                id="kiblat-detail-table"
+                class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-sm font-mono tabular-nums"
+              ></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. MODUL AWAL WAKTU SHALAT -->
+        <section id="view-shalat" class="hidden space-y-5">
+          <div class="app-card p-5 sm:p-6 ref-card-shadow space-y-5">
+            <div
+              class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-[#D8C28A]/25 pb-3.5"
+            >
+              <div>
+                <div
+                  class="text-xs uppercase tracking-wider text-[#D8C28A] font-heading font-bold"
+                >
+                  Modul 02 &bull; 2 Metode Falak
+                </div>
+                <h3
+                  class="text-xl sm:text-2xl font-heading font-extrabold mt-0.5"
+                >
+                  Jadwal Waktu Shalat &amp; Tahajud
+                </h3>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  data-method="irsyadul"
+                  class="method-pill rounded-xl px-3.5 py-2 text-xs font-bold border border-[#D8C28A]/35 cursor-pointer"
+                >
+                  Kitab Irsyadul Murid
+                </button>
+                <button
+                  type="button"
+                  data-method="kemenag_meeus"
+                  class="method-pill rounded-xl px-3.5 py-2 text-xs font-bold border border-[#D8C28A]/35 cursor-pointer"
+                >
+                  Kemenag RI &times; Jean Meeus
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  data-ptab="harian"
+                  class="ptab-pill rounded-xl px-4 py-2 text-xs font-bold border border-[#D8C28A]/35 cursor-pointer"
+                >
+                  Harian
+                </button>
+                <button
+                  type="button"
+                  data-ptab="bulanan"
+                  class="ptab-pill rounded-xl px-4 py-2 text-xs font-bold border border-[#D8C28A]/35 cursor-pointer"
+                >
+                  Bulanan
+                </button>
+                <button
+                  type="button"
+                  data-ptab="imsakiyah"
+                  class="ptab-pill rounded-xl px-4 py-2 text-xs font-bold border border-[#D8C28A]/35 cursor-pointer"
+                >
+                  Jadwal Imsakiyah
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <label for="inp-mazhab" class="font-bold text-muted-forest"
+                  >Ashar:</label
+                >
+                <select id="inp-mazhab" class="px-2.5 py-1.5 text-xs font-bold">
+                  <option value="syafii" selected>Syafi'i (k=1)</option>
+                  <option value="hanafi">Hanafi (k=2)</option>
+                </select>
+                <label for="inp-round" class="font-bold ml-1 text-muted-forest"
+                  >Format:</label
+                >
+                <select id="inp-round" class="px-2.5 py-1.5 text-xs font-bold">
+                  <option value="hm" selected>HH:MM (Ikhtiyat)</option>
+                  <option value="hms">HH:MM:SS (Presisi)</option>
+                </select>
+              </div>
+            </div>
+
+            <div
+              id="shalat-panel-harian"
+              class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 font-mono tabular-nums"
+            ></div>
+
+            <div
+              id="shalat-panel-bulanan"
+              class="hidden overflow-x-auto rounded-2xl border border-[#D8C28A]/25"
+            >
+              <table
+                class="w-full text-left text-xs sm:text-sm font-mono tabular-nums"
+              >
+                <thead
+                  class="bg-[#0F2A24] text-[#D8C28A] border-b border-[#D8C28A]/30"
+                >
+                  <tr>
+                    <th class="px-3 py-2.5">Tgl</th>
+                    <th class="px-3 py-2.5">Tahajud</th>
+                    <th class="px-3 py-2.5">Imsak</th>
+                    <th class="px-3 py-2.5">Subuh</th>
+                    <th class="px-3 py-2.5">Terbit</th>
+                    <th class="px-3 py-2.5">Dhuha</th>
+                    <th class="px-3 py-2.5">Dzuhur</th>
+                    <th class="px-3 py-2.5">Ashar</th>
+                    <th class="px-3 py-2.5">Maghrib</th>
+                    <th class="px-3 py-2.5">Isya</th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="tbody-shalat-bulanan"
+                  class="divide-y divide-[#D8C28A]/15"
+                ></tbody>
+              </table>
+            </div>
+
+            <div id="shalat-panel-imsakiyah" class="hidden space-y-3">
+              <div
+                class="app-subcard p-3.5 text-xs flex flex-wrap items-center justify-between gap-2"
+              >
+                <span
+                  >Fokus Imsakiyah:
+                  <strong class="text-[#D8C28A]"
+                    >Tahajud, Imsak, Subuh, Terbit, Dhuha &amp; Maghrib</strong
+                  ></span
+                >
+                <span
+                  id="imsakiyah-meta"
+                  class="font-bold font-mono text-[#8FA39B]"
+                ></span>
+              </div>
+              <div
+                class="overflow-x-auto rounded-2xl border border-[#D8C28A]/25"
+              >
+                <table
+                  class="w-full text-left text-xs sm:text-sm font-mono tabular-nums"
+                >
+                  <thead
+                    class="bg-[#0F2A24] text-[#D8C28A] border-b border-[#D8C28A]/30"
+                  >
+                    <tr>
+                      <th class="px-3 py-2.5">Hari / Tgl</th>
+                      <th class="px-3 py-2.5">Tahajud</th>
+                      <th class="px-3 py-2.5">Imsak</th>
+                      <th class="px-3 py-2.5">Subuh</th>
+                      <th class="px-3 py-2.5">Terbit</th>
+                      <th class="px-3 py-2.5">Dhuha</th>
+                      <th class="px-3 py-2.5">Maghrib (Buka)</th>
+                    </tr>
+                  </thead>
+                  <tbody
+                    id="tbody-imsakiyah"
+                    class="divide-y divide-[#D8C28A]/15"
+                  ></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. MODUL AWAL BULAN HIJRIAH -->
+        <section id="view-awal-bulan" class="hidden space-y-5">
+          <div class="app-card p-5 sm:p-6 ref-card-shadow space-y-5">
+            <div
+              class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b border-[#D8C28A]/25 pb-4"
+            >
+              <div>
+                <div
+                  class="text-xs uppercase tracking-wider text-[#D8C28A] font-heading font-bold"
+                >
+                  Modul 03 &bull; Ephemeris DE421 &times; Kemenag RI
+                </div>
+                <h3
+                  class="text-xl sm:text-2xl font-heading font-extrabold mt-0.5"
+                >
+                  Hisab Awal Bulan Kamariah (Hijriah)
+                </h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-xs">
+                <div>
+                  <label
+                    for="inp-hijri-month"
+                    class="block font-bold mb-1 text-muted-forest"
+                    >Bulan Hijriah</label
+                  >
+                  <select
+                    id="inp-hijri-month"
+                    class="px-3 py-2 text-xs font-bold"
+                  >
+                    <option value="1">1. Muharram</option>
+                    <option value="2">2. Safar</option>
+                    <option value="3">3. Rabiul Awal</option>
+                    <option value="4">4. Rabiul Akhir</option>
+                    <option value="5">5. Jumadil Awal</option>
+                    <option value="6" selected>6. Jumadil Akhir</option>
+                    <option value="7">7. Rajab</option>
+                    <option value="8">8. Sya'ban</option>
+                    <option value="9">9. Ramadhan</option>
+                    <option value="10">10. Syawal</option>
+                    <option value="11">11. Dzulqa'dah</option>
+                    <option value="12">12. Dzulhijjah</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    for="inp-hijri-year"
+                    class="block font-bold mb-1 text-muted-forest"
+                    >Tahun Hijriah</label
+                  >
+                  <input
+                    type="number"
+                    id="inp-hijri-year"
+                    value="1448"
+                    min="1300"
+                    max="1600"
+                    class="w-28 px-3 py-2 text-xs font-bold font-mono tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="inp-rukyat-add"
+                    class="block font-bold mb-1 text-muted-forest"
+                    >Tambah Hari Rukyat</label
+                  >
+                  <select
+                    id="inp-rukyat-add"
+                    class="px-3 py-2 text-xs font-bold"
+                  >
+                    <option value="0" selected>0 Hari (Standar)</option>
+                    <option value="1">+1 Hari Rukyat</option>
+                    <option value="-1">-1 Hari Koreksi</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div
+              id="awal-bulan-cards"
+              class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 font-mono tabular-nums"
+            ></div>
+
+            <div class="app-subcard p-4 sm:p-5">
+              <h4
+                class="text-sm font-heading font-bold uppercase tracking-wider text-[#D8C28A] mb-3"
+              >
+                Kesimpulan Parameter Hisab Awal Bulan (DMS &amp; Waktu Lokal)
+              </h4>
+              <div
+                id="awal-bulan-summary-rows"
+                class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-sm font-mono tabular-nums"
+              ></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. MODUL KALENDER HIJRIAH - MASEHI -->
+        <section id="view-kalender" class="hidden space-y-5">
+          <div class="app-card p-5 sm:p-6 ref-card-shadow space-y-5">
+            <div
+              class="flex flex-wrap items-center justify-between gap-3 border-b border-[#D8C28A]/25 pb-3.5"
+            >
+              <div>
+                <div
+                  class="text-xs uppercase tracking-wider text-[#D8C28A] font-heading font-bold"
+                >
+                  Modul 04 &bull; Kalender Falak
+                </div>
+                <h3
+                  id="kalender-heading"
+                  class="text-xl sm:text-2xl font-heading font-extrabold mt-0.5"
+                >
+                  Kalender Hijriah &amp; Masehi
+                </h3>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  id="cal-prev-btn"
+                  class="rounded-xl border border-[#D8C28A]/40 px-3 py-1.5 text-xs font-bold hover:bg-[#D8C28A] hover:text-[#0F2A24] cursor-pointer"
+                >
+                  &larr; Bulan Lalu
+                </button>
+                <button
+                  type="button"
+                  id="cal-next-btn"
+                  class="rounded-xl border border-[#D8C28A]/40 px-3 py-1.5 text-xs font-bold hover:bg-[#D8C28A] hover:text-[#0F2A24] cursor-pointer"
+                >
+                  Bulan Depan &rarr;
+                </button>
+              </div>
+            </div>
+
+            <div
+              class="grid grid-cols-7 gap-1.5 text-center text-xs font-heading font-bold text-[#D8C28A]"
+            >
+              <div>Ahad</div>
+              <div>Senin</div>
+              <div>Selasa</div>
+              <div>Rabu</div>
+              <div>Kamis</div>
+              <div>Jum'at</div>
+              <div>Sabtu</div>
+            </div>
+            <div
+              id="kalender-grid"
+              class="grid grid-cols-7 gap-1.5 sm:gap-2 font-mono tabular-nums"
+            ></div>
+          </div>
+        </section>
+
+        <!-- 5. MODUL TABEL EPHEMERIS -->
+        <section id="view-ephemeris" class="hidden space-y-5">
+          <div class="app-card p-5 sm:p-6 ref-card-shadow space-y-4">
+            <div class="border-b border-[#D8C28A]/25 pb-3">
+              <div
+                class="text-xs uppercase tracking-wider text-[#D8C28A] font-heading font-bold"
+              >
+                Modul 05 &bull; Data Ephemeris
+              </div>
+              <h3
+                class="text-xl sm:text-2xl font-heading font-extrabold mt-0.5"
+              >
+                Tabel Ephemeris Matahari &amp; Bulan (Per Jam UTC)
+              </h3>
+            </div>
+            <div class="overflow-x-auto rounded-2xl border border-[#D8C28A]/25">
+              <table
+                class="w-full text-left text-xs sm:text-sm font-mono tabular-nums"
+              >
+                <thead
+                  class="bg-[#0F2A24] text-[#D8C28A] border-b border-[#D8C28A]/30"
+                >
+                  <tr>
+                    <th class="px-3 py-2.5">Jam UTC</th>
+                    <th class="px-3 py-2.5">ELM (DMS)</th>
+                    <th class="px-3 py-2.5">ALB (DMS)</th>
+                    <th class="px-3 py-2.5">Deklinasi (δ)</th>
+                    <th class="px-3 py-2.5">EoT (Menit)</th>
+                    <th class="px-3 py-2.5">ARM</th>
+                    <th class="px-3 py-2.5">ARB</th>
+                    <th class="px-3 py-2.5">Iluminasi</th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="tbody-ephemeris"
+                  class="divide-y divide-[#D8C28A]/15"
+                ></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. MODUL DATA PERHITUNGAN LENGKAP -->
+        <section id="view-data-perhitungan" class="hidden space-y-5">
+          <div class="app-card p-5 sm:p-6 ref-card-shadow space-y-4">
+            <div class="border-b border-[#D8C28A]/25 pb-3">
+              <div
+                class="text-xs uppercase tracking-wider text-[#D8C28A] font-heading font-bold"
+              >
+                Modul 06 &bull; Transparansi Hisab
+              </div>
+              <h3
+                class="text-xl sm:text-2xl font-heading font-extrabold mt-0.5"
+              >
+                Data Perhitungan Lengkap (Meeus, DE421, Kemenag RI &amp;
+                Irsyadul Murid)
+              </h3>
+            </div>
+            <div
+              id="data-perhitungan-list"
+              class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-xs sm:text-sm font-mono tabular-nums"
+            ></div>
+          </div>
+        </section>
+
+        <!-- Footer Rounded Corners -->
+        <footer
+          class="no-print app-card p-4 sm:p-5 text-xs space-y-2 ref-card-shadow"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span
+              class="font-heading font-extrabold uppercase tracking-wider text-[#D8C28A]"
+              >Pengawasan &amp; Deployment Cloudflare</span
+            >
+            <span class="font-mono text-[#8FA39B]"
+              >Cloudflare Turnstile &bull; WAF &bull; Pages / Workers
+              Ready</span
+            >
+          </div>
+          <p class="text-muted-forest leading-relaxed">
+            Untuk produksi penuh di <strong>Cloudflare Pages</strong> atau
+            <strong>Cloudflare Workers</strong>, hubungkan token Turnstile sisi
+            klien dengan verifikasi
+            <code class="text-[#D8C28A]"
+              >https://challenges.cloudflare.com/turnstile/v0/siteverify</code
+            >
+            menggunakan
+            <code class="text-[#D8C28A]">TURNSTILE_SECRET_KEY</code> di
+            environment Cloudflare, serta aktifkan aturan
+            <em>Bot Fight Mode / WAF Managed Rules</em> di dashboard domain
+            Anda.
+          </p>
+        </footer>
+      </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MESIN APLIKASI ZIJFUADY: LAMPU GANTUNG, CLOUDFLARE, AUTH & HISAB FALAK -->
+    <!-- ===================================================================== -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
